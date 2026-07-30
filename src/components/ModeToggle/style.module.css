@@ -1,26 +1,102 @@
 .container {
-    display: flex;
-    background-color: rgba(255, 255, 255, 0.2);
-    border-radius: 30px;
-    padding: 4px;
-    cursor: pointer;
-    width: fit-content;
+    position: relative;
+    width: 120px;
+    z-index: 100;
 }
 
-.option {
-    padding: 4px 12px;
-    border-radius: 25px;
+.selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 30px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: white;
+    font-family: Roboto, sans-serif;
     font-weight: bold;
     font-size: 14px;
-    color: white;
-    font-family: Roboto;
-    transition: background-color 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    height: 38px;
+    box-sizing: border-box;
     white-space: nowrap;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
+.selector:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.currentLabel {
+    display: flex;
+    align-items: center;
+}
+
+.icon {
+    transition: transform 0.3s ease;
+    color: white;
+}
+
+.iconOpen {
+    transform: rotate(180deg);
+}
+
+.dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 0;
+    animation: slideDown 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.option {
+    padding: 10px 16px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    font-family: Roboto, sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.option:hover {
+    background-color: transparent;
+    color: white;
+    padding-left: 20px;
+}
+
 .active {
-    background-color: white;
-    color: black;
+    background-color: transparent;
+    color: white;
+    font-weight: bold;
 }
