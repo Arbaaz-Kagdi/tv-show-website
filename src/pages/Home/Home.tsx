@@ -3,144 +3,165 @@ import { TVShowAPI } from "../../api/tv-show";
 import { MovieAPI } from "../../api/movie";
 import s from "../../style.module.css";
 import { BACKDROP_BASE_URL } from "../../config";
-import { TvShowDetail } from "../../components/TvShowDetail/TvShowDetail.jsx";
-import { Logo } from "../../components/Logo/Logo.jsx";
-// import logoImg from "../../assets/images/icons8-tv-60.png";
+import { TvShowDetail } from "../../components/TvShowDetail/TvShowDetail";
+import { Logo } from "../../components/Logo/Logo";
 import logoGif from "../../assets/images/home-logo.gif";
-import { TVShowList } from "../../components/TVShowList/TVShowList.jsx";
-import { SearchBar } from "../../components/SearchBar/SearchBar.jsx";
-import { Analytics } from "@vercel/analytics/react";
-import { Social } from "../../components/Social/Social.jsx";
-import { VideoPlayer } from "../../components/VideoPlayer/VideoPlayer.jsx";
-import { ModeToggle } from "../../components/ModeToggle/ModeToggle.jsx";
-import { CategoryDropdown } from "../../components/CategoryDropdown/CategoryDropdown.jsx";
-import { BackgroundVideo } from "../../components/BackgroundVideo/BackgroundVideo.jsx";
+import { TVShowList } from "../../components/TVShowList/TVShowList";
+import { SearchBar } from "../../components/SearchBar/SearchBar";
+import { Social } from "../../components/Social/Social";
+import { VideoPlayer } from "../../components/VideoPlayer/VideoPlayer";
+import { ModeToggle } from "../../components/ModeToggle/ModeToggle";
+import { CategoryDropdown } from "../../components/CategoryDropdown/CategoryDropdown";
+import { BackgroundVideo } from "../../components/BackgroundVideo/BackgroundVideo";
+import type {
+  MediaItem,
+  MediaMode,
+  WatchProvidersMap,
+} from "../../types/media";
+
+const GENRE_MAP: Record<string, number> = {
+  // TV Genres
+  "Action & Adventure": 10759,
+  Animation: 16,
+  Comedy: 35,
+  Crime: 80,
+  Documentary: 99,
+  Drama: 18,
+  Family: 10751,
+  Kids: 10762,
+  Mystery: 9648,
+  News: 10763,
+  Reality: 10764,
+  "Sci-Fi & Fantasy": 10765,
+  Soap: 10766,
+  Talk: 10767,
+  "War & Politics": 10768,
+
+  // Movie Genres
+  Action: 28,
+  Adventure: 12,
+  Fantasy: 14,
+  History: 36,
+  Horror: 27,
+  Music: 10402,
+  Romance: 10749,
+  "Science Fiction": 878,
+  "TV Movie": 10770,
+  Thriller: 53,
+  War: 10752,
+  Western: 37,
+};
 
 export function Home() {
-  const [currentTVShow, setCurrentTVShow] = useState();
-  const [recommendationList, setrecommendationList] = useState([]);
-  const [currentTrailerId, setCurrentTrailerId] = useState(null);
-  const [currentMode, setCurrentMode] = useState("movie");
-  const [currentCategory, setCurrentCategory] = useState("All");
-  const [watchProviders, setWatchProviders] = useState(null);
-  const [backgroundVideoId, setBackgroundVideoId] = useState(null);
-  const [backgroundVideoEnabled, setBackgroundVideoEnabled] = useState(false);
-  const [showNoTrailerTooltip, setShowNoTrailerTooltip] = useState(false);
-  const [showNoVideoTooltip, setShowNoVideoTooltip] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isUIHidden, setIsUIHidden] = useState(false);
+  const [currentTVShow, setCurrentTVShow] = useState<MediaItem | undefined>(
+    undefined
+  );
+  const [recommendationList, setrecommendationList] = useState<MediaItem[]>([]);
+  const [currentTrailerId, setCurrentTrailerId] = useState<string | null>(null);
+  const [currentMode, setCurrentMode] = useState<MediaMode>("movie");
+  const [currentCategory, setCurrentCategory] = useState<string>("All");
+  const [watchProviders, setWatchProviders] =
+    useState<WatchProvidersMap | null>(null);
+  const [backgroundVideoId, setBackgroundVideoId] = useState<string | null>(
+    null
+  );
+  const [backgroundVideoEnabled, setBackgroundVideoEnabled] =
+    useState<boolean>(false);
+  const [showNoTrailerTooltip, setShowNoTrailerTooltip] =
+    useState<boolean>(false);
+  const [showNoVideoTooltip, setShowNoVideoTooltip] = useState<boolean>(false);
+  const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
+  const [isUIHidden, setIsUIHidden] = useState<boolean>(false);
 
-  async function fetchPopularFunc(mode = currentMode) {
+  async function fetchPopularFunc(mode: MediaMode = currentMode) {
     try {
       const api = mode === "tv" ? TVShowAPI : MovieAPI;
       const popularTVShowList = await api.fetchPopulars();
       if (popularTVShowList.length > 0) {
         setCurrentTVShow(popularTVShowList[0]);
       }
-    } catch (error) {
+    } catch {
       alert("Unable to Get Popular Content");
     }
   }
 
-  async function fetchRecommendationFunc(tvShowId, mode = currentMode) {
+  async function fetchRecommendationFunc(
+    tvShowId: number,
+    mode: MediaMode = currentMode
+  ) {
     try {
       const api = mode === "tv" ? TVShowAPI : MovieAPI;
-      const recommendationListResp = await api.fetchRecommendations(
-        tvShowId
-      );
+      const recommendationListResp = await api.fetchRecommendations(tvShowId);
       if (recommendationListResp.length > 0) {
         const filteredList = recommendationListResp
           .filter((item) => item.backdrop_path)
           .slice(0, 10);
         setrecommendationList(filteredList);
       }
-    } catch (error) {
+    } catch {
       alert("Unable to Get Recommended Shows");
     }
   }
 
-  async function fetchByTitleFunc(title) {
+  async function fetchByTitleFunc(title: string) {
     try {
       setIsTransitioning(true);
       // Wait for fade to black
       setTimeout(async () => {
-        const api = currentMode === "tv" ? TVShowAPI : MovieAPI;
-        const searchResponse = await api.fetchByTitle(title);
-        if (searchResponse.length > 0) {
-          setCurrentTVShow(searchResponse[0]);
-          setCurrentCategory("All");
+        try {
+          const api = currentMode === "tv" ? TVShowAPI : MovieAPI;
+          const searchResponse = await api.fetchByTitle(title);
+          if (searchResponse.length > 0) {
+            setCurrentTVShow(searchResponse[0]);
+            setCurrentCategory("All");
+          }
+        } catch {
+          alert("Unable to Search");
+        } finally {
+          // Fade back in
+          setTimeout(() => setIsTransitioning(false), 250);
         }
-        // Fade back in
-        setTimeout(() => setIsTransitioning(false), 250);
       }, 250);
-    } catch (error) {
+    } catch {
       alert("Unable to Search");
       setIsTransitioning(false);
     }
   }
 
-  const mapCategoryToQuery = (category, mode) => {
+  const mapCategoryToQuery = (category: string): string => {
     if (category === "All") return "";
-    
-    const genreMap = {
-        // TV Genres
-        "Action & Adventure": 10759,
-        "Animation": 16,
-        "Comedy": 35,
-        "Crime": 80,
-        "Documentary": 99,
-        "Drama": 18,
-        "Family": 10751,
-        "Kids": 10762,
-        "Mystery": 9648,
-        "News": 10763,
-        "Reality": 10764,
-        "Sci-Fi & Fantasy": 10765,
-        "Soap": 10766,
-        "Talk": 10767,
-        "War & Politics": 10768,
-        
-        // Movie Genres
-        "Action": 28,
-        "Adventure": 12,
-        "Fantasy": 14,
-        "History": 36,
-        "Horror": 27,
-        "Music": 10402,
-        "Romance": 10749,
-        "Science Fiction": 878,
-        "TV Movie": 10770,
-        "Thriller": 53,
-        "War": 10752,
-        "Western": 37
-    };
 
     let query = "";
-    if (genreMap[category]) {
-        query += `&with_genres=${genreMap[category]}`;
+    if (GENRE_MAP[category]) {
+      query += `&with_genres=${GENRE_MAP[category]}`;
     }
     return query;
   };
 
-  async function fetchByCategoryFunc(category) {
+  async function fetchByCategoryFunc(category: string) {
     setCurrentCategory(category);
     if (category === "All") {
       fetchPopularFunc(currentMode);
       return;
     }
-    
+
     try {
       setIsTransitioning(true);
       setTimeout(async () => {
-        const api = currentMode === "tv" ? TVShowAPI : MovieAPI;
-        const query = mapCategoryToQuery(category, currentMode);
-        const list = await api.fetchByCategory(query);
-        if (list && list.length > 0) {
-          setCurrentTVShow(list[0]);
+        try {
+          const api = currentMode === "tv" ? TVShowAPI : MovieAPI;
+          const query = mapCategoryToQuery(category);
+          const list = await api.fetchByCategory(query);
+          if (list && list.length > 0) {
+            setCurrentTVShow(list[0]);
+          }
+        } catch {
+          alert("Unable to Get Content for Category");
+        } finally {
+          setTimeout(() => setIsTransitioning(false), 250);
         }
-        setTimeout(() => setIsTransitioning(false), 250);
       }, 250);
-    } catch (error) {
+    } catch {
       alert("Unable to Get Content for Category");
       setIsTransitioning(false);
     }
@@ -161,15 +182,17 @@ export function Home() {
           setShowNoTrailerTooltip(true);
           setTimeout(() => setShowNoTrailerTooltip(false), 2000);
         }
-      } catch (error) {
+      } catch {
         setShowNoTrailerTooltip(true);
         setTimeout(() => setShowNoTrailerTooltip(false), 2000);
       }
     }
   }
 
-
-  async function fetchWatchProvidersFunc(tvShowId, mode = currentMode) {
+  async function fetchWatchProvidersFunc(
+    tvShowId: number,
+    mode: MediaMode = currentMode
+  ) {
     try {
       const api = mode === "tv" ? TVShowAPI : MovieAPI;
       const providers = await api.fetchWatchProviders(tvShowId);
@@ -180,7 +203,10 @@ export function Home() {
     }
   }
 
-  async function fetchBackgroundVideo(tvShowId, mode = currentMode) {
+  async function fetchBackgroundVideo(
+    tvShowId: number,
+    mode: MediaMode = currentMode
+  ) {
     try {
       const api = mode === "tv" ? TVShowAPI : MovieAPI;
       const videos = await api.fetchVideos(tvShowId);
@@ -200,8 +226,8 @@ export function Home() {
     }
   }
 
-  async function handleBackgroundVideoToggle(enabled) {
-    if (enabled) {
+  async function handleBackgroundVideoToggle(enabled: boolean) {
+    if (enabled && currentTVShow) {
       // Check if there's a trailer available
       try {
         const api = currentMode === "tv" ? TVShowAPI : MovieAPI;
@@ -239,7 +265,7 @@ export function Home() {
   }
 
   useEffect(() => {
-    let timeout;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const handleMouseMove = () => {
       if (backgroundVideoEnabled) {
         setIsUIHidden(false);
@@ -280,7 +306,7 @@ export function Home() {
     }
   }, [currentTVShow, backgroundVideoEnabled]);
 
-  function updateCurrentTVShow(tvShow) {
+  function updateCurrentTVShow(tvShow: MediaItem) {
     setIsTransitioning(true);
     // Wait for fade to black
     setTimeout(() => {
@@ -306,7 +332,7 @@ export function Home() {
       style={{
         background:
           !backgroundVideoEnabled && currentTVShow
-            ? `linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("${BACKDROP_BASE_URL}${currentTVShow.backdrop_path}") no-repeat center / cover`
+            ? `linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("${BACKDROP_BASE_URL}${currentTVShow.backdrop_path ?? ""}") no-repeat center / cover`
             : "transparent",
       }}
     >
@@ -314,8 +340,9 @@ export function Home() {
         <BackgroundVideo videoId={backgroundVideoId} isUIHidden={isUIHidden} />
       )}
       <div
-        className={`${s.transition_overlay} ${isTransitioning ? s.visible : ""
-          }`}
+        className={`${s.transition_overlay} ${
+          isTransitioning ? s.visible : ""
+        }`}
       ></div>
       <div className={`${s.ui_container} ${isUIHidden ? s.ui_hidden : ""}`}>
         <div className={s.header}>
@@ -328,14 +355,24 @@ export function Home() {
               ></Logo>
             </div>
             <div className="col-12 col-lg-8 d-flex flex-column justify-content-center align-items-center gap-3">
-              <SearchBar onSubmit={fetchByTitleFunc} mode={currentMode} onSuggestionSelect={updateCurrentTVShow}></SearchBar>
-              <div className="d-flex flex-row flex-wrap justify-content-center align-items-center gap-3 w-100 position-relative" style={{ zIndex: 100 }}>
+              <SearchBar
+                onSubmit={fetchByTitleFunc}
+                mode={currentMode}
+                onSuggestionSelect={updateCurrentTVShow}
+              ></SearchBar>
+              <div
+                className="d-flex flex-row flex-wrap justify-content-center align-items-center gap-3 w-100 position-relative"
+                style={{ zIndex: 100 }}
+              >
                 <ModeToggle mode={currentMode} onToggle={setCurrentMode} />
-                <CategoryDropdown mode={currentMode} currentCategory={currentCategory} onCategorySelect={fetchByCategoryFunc} />
+                <CategoryDropdown
+                  mode={currentMode}
+                  currentCategory={currentCategory}
+                  onCategorySelect={fetchByCategoryFunc}
+                />
               </div>
             </div>
-            <div className="col-12 col-lg-2">
-            </div>
+            <div className="col-12 col-lg-2"></div>
           </div>
         </div>
         <div className={s.tv_show_detail}>
@@ -362,7 +399,9 @@ export function Home() {
         <div className={s.footer}>
           <div className="d-flex flex-column align-items-center gap-3">
             <Social></Social>
-            <span style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: "0.9rem" }}>
+            <span
+              style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: "0.9rem" }}
+            >
               Copyright &copy; 2026 Arbaaz Kagdi
             </span>
           </div>

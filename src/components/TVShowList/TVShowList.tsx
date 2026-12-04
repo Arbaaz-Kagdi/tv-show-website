@@ -1,9 +1,15 @@
 import { useRef, useEffect } from "react";
 import { TVShowListItem } from "../TVShowListItem/TVShowListItem";
 import s from "./style.module.css";
+import type { MediaItem } from "../../types/media";
 
-export function TVShowList({ tvShowList, onClickItem }) {
-  const listRef = useRef(null);
+interface TVShowListProps {
+  tvShowList: MediaItem[];
+  onClickItem: (tvShow: MediaItem) => void;
+}
+
+export function TVShowList({ tvShowList, onClickItem }: TVShowListProps) {
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (listRef.current) {
@@ -13,7 +19,7 @@ export function TVShowList({ tvShowList, onClickItem }) {
 
   return (
     <div>
-      <div className={s.title}>You'll probably like :</div>
+      <div className={s.title}>You&apos;ll probably like :</div>
       <div className={s.list} ref={listRef}>
         {tvShowList.map((tvShow) => {
           return (

@@ -1,9 +1,20 @@
 import s from "./style.module.css";
-import { StarRating } from "../StarRating/StarRating.jsx";
-import { WatchProviders } from "../WatchProviders/WatchProviders.jsx";
+import { StarRating } from "../StarRating/StarRating";
+import { WatchProviders } from "../WatchProviders/WatchProviders";
 import trailerIcon from "../../assets/images/trailer-icon.png";
 import backgroundVideoIcon from "../../assets/images/background-video-icon.png";
-import { Tooltip } from "../Tooltip/Tooltip.jsx";
+import { Tooltip } from "../Tooltip/Tooltip";
+import type { MediaItem, WatchProvidersMap } from "../../types/media";
+
+interface TvShowDetailProps {
+  tvShow: MediaItem;
+  onWatchTrailer: () => void;
+  watchProviders: WatchProvidersMap | null;
+  backgroundVideoEnabled: boolean;
+  onBackgroundVideoToggle: (enabled: boolean) => void;
+  showNoTrailerTooltip: boolean;
+  showNoVideoTooltip: boolean;
+}
 
 export function TvShowDetail({
   tvShow,
@@ -12,14 +23,15 @@ export function TvShowDetail({
   backgroundVideoEnabled,
   onBackgroundVideoToggle,
   showNoTrailerTooltip,
-  showNoVideoTooltip
-}) {
+  showNoVideoTooltip,
+}: TvShowDetailProps) {
   const rating = tvShow.vote_average / 2;
   const isAppleDevice = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+  const displayTitle = tvShow.name || tvShow.title;
 
   return (
     <div>
-      <div className={s.title}>{tvShow.name || tvShow.title}</div>
+      <div className={s.title}>{displayTitle}</div>
       <div className={s.rating_container}>
         <StarRating rating={rating}></StarRating>
       </div>
@@ -30,16 +42,26 @@ export function TvShowDetail({
             <img src={trailerIcon} alt="Trailer" className={s.button_icon} />
           </button>
         </Tooltip>
-        <WatchProviders providers={watchProviders} title={tvShow.name || tvShow.title}></WatchProviders>
+        <WatchProviders
+          providers={watchProviders}
+          title={displayTitle}
+        ></WatchProviders>
         {!isAppleDevice && (
-          <Tooltip message="No background video available" show={showNoVideoTooltip}>
+          <Tooltip
+            message="No background video available"
+            show={showNoVideoTooltip}
+          >
             <label className={s.background_video_toggle}>
               <input
                 type="checkbox"
                 checked={backgroundVideoEnabled}
                 onChange={(e) => onBackgroundVideoToggle(e.target.checked)}
               />
-              <img src={backgroundVideoIcon} alt="Background Video" className={s.toggle_icon} />
+              <img
+                src={backgroundVideoIcon}
+                alt="Background Video"
+                className={s.toggle_icon}
+              />
             </label>
           </Tooltip>
         )}

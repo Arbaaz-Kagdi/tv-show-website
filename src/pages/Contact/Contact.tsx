@@ -1,45 +1,78 @@
-import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
-import emailjs from '@emailjs/browser';
-import s from './style.module.css';
-import { Logo } from '../../components/Logo/Logo.jsx';
-// import logoImg from '../../assets/images/icons8-tv-60.png';
+import { useState, useRef } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
+import emailjs from "@emailjs/browser";
+import s from "./style.module.css";
+import { Logo } from "../../components/Logo/Logo";
 import logoGif from "../../assets/images/home-logo.gif";
-import sideImage from '../../assets/images/contact_illustration.png';
-import { Telephone, Envelope, CheckCircleFill, XCircleFill } from 'react-bootstrap-icons';
+import sideImage from "../../assets/images/contact_illustration.png";
+import {
+  Telephone,
+  Envelope,
+  CheckCircleFill,
+  XCircleFill,
+} from "react-bootstrap-icons";
 
-const EMAILJS_SERVICE_ID = 'service_2hiv2jp';
-const EMAILJS_TEMPLATE_ID = 'template_es1g078';
-const EMAILJS_PUBLIC_KEY = 'asktiB2kapg1ioODc';
+const EMAILJS_SERVICE_ID = "service_2hiv2jp";
+const EMAILJS_TEMPLATE_ID = "template_es1g078";
+const EMAILJS_PUBLIC_KEY = "asktiB2kapg1ioODc";
 
-const INITIAL_FORM = { name: '', email: '', phone: '', subject: '', message: '' };
+interface ContactFormData {
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}
+
+type SubmitStatus = "sending" | "success" | "error" | null;
+type ToastType = "success" | "error";
+
+interface ToastState {
+  type: ToastType;
+  text: string;
+}
+
+const INITIAL_FORM: ContactFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  subject: "",
+  message: "",
+};
 
 export function Contact() {
-  const formRef = useRef(null);
-  const [formData, setFormData] = useState(INITIAL_FORM);
-  const [status, setStatus] = useState(null); // null | 'sending' | 'success' | 'error'
-  const [toast, setToast] = useState(null); // { type: 'success'|'error', text: string }
+  const formRef = useRef<HTMLFormElement>(null);
+  const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM);
+  const [status, setStatus] = useState<SubmitStatus>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
-  const handleChange = (e) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const showToast = (type, text) => {
+  const showToast = (type: ToastType, text: string) => {
     setToast({ type, text });
     setTimeout(() => setToast(null), 5000);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Basic validation
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      showToast('error', 'Please fill in Name, Email, and Message.');
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.message.trim()
+    ) {
+      showToast("error", "Please fill in Name, Email, and Message.");
       return;
     }
 
-    setStatus('sending');
+    setStatus("sending");
 
     // EmailJS sends the form fields as template variables.
     // The keys here must match the variable names in your EmailJS template.
@@ -52,44 +85,68 @@ export function Contact() {
     };
 
     emailjs
-      .send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams, EMAILJS_PUBLIC_KEY)
+      .send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        templateParams,
+        EMAILJS_PUBLIC_KEY
+      )
       .then(() => {
-        setStatus('success');
+        setStatus("success");
         setFormData(INITIAL_FORM);
-        showToast('success', 'Message sent! You will get a response within 3 working days.');
+        showToast(
+          "success",
+          "Message sent! You will get a response within 3 working days."
+        );
       })
       .catch((err) => {
-        console.error('EmailJS error:', err);
-        setStatus('error');
-        showToast('error', 'Something went wrong. Please try again or email us directly.');
+        console.error("EmailJS error:", err);
+        setStatus("error");
+        showToast(
+          "error",
+          "Something went wrong. Please try again or email us directly."
+        );
       })
       .finally(() => {
         setTimeout(() => setStatus(null), 3000);
       });
   };
 
-  const isSending = status === 'sending';
+  const isSending = status === "sending";
 
   return (
     <div className={s.contactPageContainer}>
       {/* Toast Notification — rendered via portal with global classes (never clipped) */}
-      {toast && createPortal(
-        <div className={`ww-toast ${toast.type === 'success' ? 'ww-toast-success' : 'ww-toast-error'}`}>
-          <span className="ww-toast-icon">
-            {toast.type === 'success'
-              ? <CheckCircleFill />
-              : <XCircleFill />}
-          </span>
-          <span className="ww-toast-text">{toast.text}</span>
-          <button className="ww-toast-close" onClick={() => setToast(null)} aria-label="Dismiss">✕</button>
-        </div>,
-        document.body
-      )}
+      {toast &&
+        createPortal(
+          <div
+            className={`ww-toast ${
+              toast.type === "success" ? "ww-toast-success" : "ww-toast-error"
+            }`}
+          >
+            <span className="ww-toast-icon">
+              {toast.type === "success" ? (
+                <CheckCircleFill />
+              ) : (
+                <XCircleFill />
+              )}
+            </span>
+            <span className="ww-toast-text">{toast.text}</span>
+            <button
+              className="ww-toast-close"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss"
+            >
+              ✕
+            </button>
+          </div>,
+          document.body
+        )}
 
       {/* Header */}
       <header className={s.header}>
         <div className={s.logoContainer}>
-          <Link to="/" style={{ textDecoration: 'none' }}>
+          <Link to="/" style={{ textDecoration: "none" }}>
             <Logo
               img={logoGif}
               title="Watowatch"
@@ -100,8 +157,12 @@ export function Contact() {
           </Link>
         </div>
         <nav className={s.nav}>
-          <Link to="/" className={s.navLink}>Home</Link>
-          <Link to="/contact" className={s.navLinkActive}>Contact</Link>
+          <Link to="/" className={s.navLink}>
+            Home
+          </Link>
+          <Link to="/contact" className={s.navLinkActive}>
+            Contact
+          </Link>
         </nav>
       </header>
 
@@ -112,8 +173,8 @@ export function Contact() {
             <div className={s.titleArea}>
               <h1 className={s.title}>Contact Us</h1>
               <p className={s.subtitle}>
-                We'd love to hear from you.
-                Send us a message and we'll respond within 3 days.
+                We&apos;d love to hear from you. Send us a message and we&apos;ll
+                respond within 3 days.
               </p>
             </div>
 
@@ -122,10 +183,17 @@ export function Contact() {
               <img src={sideImage} alt="Two people collaborating" />
             </div>
 
-            <form ref={formRef} className={s.contactForm} onSubmit={handleSubmit} noValidate>
+            <form
+              ref={formRef}
+              className={s.contactForm}
+              onSubmit={handleSubmit}
+              noValidate
+            >
               <div className={s.formRow}>
                 <div className={s.formGroup}>
-                  <label htmlFor="contact-name">Name <span className={s.required}>*</span></label>
+                  <label htmlFor="contact-name">
+                    Name <span className={s.required}>*</span>
+                  </label>
                   <input
                     id="contact-name"
                     type="text"
@@ -137,7 +205,9 @@ export function Contact() {
                   />
                 </div>
                 <div className={s.formGroup}>
-                  <label htmlFor="contact-email">Email <span className={s.required}>*</span></label>
+                  <label htmlFor="contact-email">
+                    Email <span className={s.required}>*</span>
+                  </label>
                   <input
                     id="contact-email"
                     type="email"
@@ -174,11 +244,13 @@ export function Contact() {
                 </div>
               </div>
               <div className={s.formGroup}>
-                <label htmlFor="contact-message">Message <span className={s.required}>*</span></label>
+                <label htmlFor="contact-message">
+                  Message <span className={s.required}>*</span>
+                </label>
                 <textarea
                   id="contact-message"
                   name="message"
-                  rows="4"
+                  rows={4}
                   placeholder="Anything else we should know?"
                   value={formData.message}
                   onChange={handleChange}
@@ -187,20 +259,30 @@ export function Contact() {
               </div>
               <button
                 type="submit"
-                className={`${s.submitBtn} ${isSending ? s.submitBtnSending : ''}`}
+                className={`${s.submitBtn} ${
+                  isSending ? s.submitBtnSending : ""
+                }`}
                 disabled={isSending}
               >
                 {isSending ? (
-                  <>Sending… <span className={s.spinner} /></>
+                  <>
+                    Sending… <span className={s.spinner} />
+                  </>
                 ) : (
-                  <>Send Message <span className={s.btnArrow}>↗</span></>
+                  <>
+                    Send Message <span className={s.btnArrow}>↗</span>
+                  </>
                 )}
               </button>
             </form>
           </div>
 
           <div className={s.imageColumn}>
-            <img src={sideImage} alt="Two people collaborating" className={s.sideImage} />
+            <img
+              src={sideImage}
+              alt="Two people collaborating"
+              className={s.sideImage}
+            />
           </div>
         </div>
 

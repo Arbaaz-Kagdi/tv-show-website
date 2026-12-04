@@ -1,19 +1,34 @@
 import { Search as SearchIcon } from "react-bootstrap-icons";
 import s from "./style.module.css";
 import { useState, useEffect, useRef } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 import { TVShowAPI } from "../../api/tv-show";
 import { MovieAPI } from "../../api/movie";
+import type { MediaItem, MediaMode } from "../../types/media";
 
-export function SearchBar({ onSubmit, mode = "tv", onSuggestionSelect }) {
+interface SearchBarProps {
+  onSubmit: (title: string) => void;
+  mode?: MediaMode;
+  onSuggestionSelect?: (item: MediaItem) => void;
+}
+
+export function SearchBar({
+  onSubmit,
+  mode = "tv",
+  onSuggestionSelect,
+}: SearchBarProps) {
   const [value, setValue] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState<MediaItem[]>([]);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const dropdownRef = useRef(null);
-  const debounceTimeoutRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownVisible(false);
       }
     }
@@ -23,15 +38,15 @@ export function SearchBar({ onSubmit, mode = "tv", onSuggestionSelect }) {
     };
   }, []);
 
-  function submit(e) {
-    if (e.key === "Enter" && e.target.value.trim() !== "") {
-      onSubmit(e.target.value);
+  function submit(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter" && e.currentTarget.value.trim() !== "") {
+      onSubmit(e.currentTarget.value);
       setValue("");
       setIsDropdownVisible(false);
     }
   }
 
-  function handleChange(e) {
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const inputValue = e.target.value;
     setValue(inputValue);
 
@@ -63,12 +78,12 @@ export function SearchBar({ onSubmit, mode = "tv", onSuggestionSelect }) {
     }, 300); // 300ms debounce
   }
 
-  function handleSuggestionClick(suggestion) {
+  function handleSuggestionClick(suggestion: MediaItem) {
     if (onSuggestionSelect) {
       onSuggestionSelect(suggestion);
     } else {
       // Fallback if onSuggestionSelect isn't provided
-      onSubmit(suggestion.name || suggestion.title);
+      onSubmit(suggestion.name || suggestion.title || "");
     }
     setValue("");
     setIsDropdownVisible(false);

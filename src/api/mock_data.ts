@@ -1,4 +1,6 @@
-export const MOCK_POPULARS = [
+import type { MediaItem } from "../types/media";
+
+export const MOCK_POPULARS: MediaItem[] = [
   {
     adult: false,
     backdrop_path: "/2meX1nMdScFOoV4370rqHWKmXhY.jpg",
@@ -18,7 +20,7 @@ export const MOCK_POPULARS = [
   },
 ];
 
-export const MOCK_RECOMMENDATIONS = [
+export const MOCK_RECOMMENDATIONS: MediaItem[] = [
   {
     adult: false,
     backdrop_path: "/bKxiLRPVWe2nZXCzt6JPr5HNWYm.jpg",

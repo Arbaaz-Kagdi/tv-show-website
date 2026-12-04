@@ -1,13 +1,18 @@
+import type { ReactNode } from "react";
 import { StarFill, StarHalf, Star as StarEmpty } from "react-bootstrap-icons";
 import s from "./style.module.css";
 
-export function StarRating({ rating }) {
+interface StarRatingProps {
+  rating: number;
+}
+
+export function StarRating({ rating }: StarRatingProps) {
   // Declare star icon array
-  const starList = [];
+  const starList: ReactNode[] = [];
   // Store number of filled stars
   const starFillCount = Math.floor(rating);
   // Store if yes or no there is half star
-  const hasHalfStar = rating - parseInt(rating) >= 0.5;
+  const hasHalfStar = rating - Math.trunc(rating) >= 0.5;
   // Store the number of empty stars
   const emptyStarCount = 5 - starFillCount - (hasHalfStar ? 1 : 0);
 
@@ -19,9 +24,11 @@ export function StarRating({ rating }) {
   if (hasHalfStar) {
     starList.push(<StarHalf key={"star-half"} size={20} color="#ffc107" />);
   }
-  // Push empty half star icons
+  // Push empty star icons
   for (let i = 1; i <= emptyStarCount; i++) {
-    starList.push(<StarEmpty key={"star-empty" + i} size={20} color="#ffc107" />);
+    starList.push(
+      <StarEmpty key={"star-empty" + i} size={20} color="#ffc107" />
+    );
   }
 
   // Render star icon array
