@@ -24,12 +24,7 @@ export function Home() {
   const [currentCategory, setCurrentCategory] = useState("All");
   const [watchProviders, setWatchProviders] = useState(null);
   const [backgroundVideoId, setBackgroundVideoId] = useState(null);
-  const [backgroundVideoEnabled, setBackgroundVideoEnabled] = useState(
-    () => {
-      const saved = localStorage.getItem("backgroundVideoEnabled");
-      return saved !== "false";
-    }
-  );
+  const [backgroundVideoEnabled, setBackgroundVideoEnabled] = useState(false);
   const [showNoTrailerTooltip, setShowNoTrailerTooltip] = useState(false);
   const [showNoVideoTooltip, setShowNoVideoTooltip] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -197,13 +192,11 @@ export function Home() {
       } else {
         setBackgroundVideoId(null);
         setBackgroundVideoEnabled(false);
-        localStorage.setItem("backgroundVideoEnabled", "false");
       }
     } catch (error) {
       console.error("Unable to fetch background video:", error);
       setBackgroundVideoId(null);
       setBackgroundVideoEnabled(false);
-      localStorage.setItem("backgroundVideoEnabled", "false");
     }
   }
 
@@ -220,12 +213,10 @@ export function Home() {
         if (trailer) {
           // Trailer found, enable background video
           setBackgroundVideoEnabled(true);
-          localStorage.setItem("backgroundVideoEnabled", "true");
           setBackgroundVideoId(trailer.key);
         } else {
           // No trailer found, keep it disabled and show background image
           setBackgroundVideoEnabled(false);
-          localStorage.setItem("backgroundVideoEnabled", "false");
           setBackgroundVideoId(null);
           // Show tooltip for 2 seconds
           setShowNoVideoTooltip(true);
@@ -235,7 +226,6 @@ export function Home() {
         console.error("Unable to fetch trailer:", error);
         // On error, disable background video and show background image
         setBackgroundVideoEnabled(false);
-        localStorage.setItem("backgroundVideoEnabled", "false");
         setBackgroundVideoId(null);
         // Show tooltip for 2 seconds
         setShowNoVideoTooltip(true);
@@ -244,7 +234,6 @@ export function Home() {
     } else {
       // Disable background video
       setBackgroundVideoEnabled(false);
-      localStorage.setItem("backgroundVideoEnabled", "false");
       setBackgroundVideoId(null);
     }
   }
