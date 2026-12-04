@@ -15,6 +15,8 @@ export function TvShowDetail({
   showNoVideoTooltip
 }) {
   const rating = tvShow.vote_average / 2;
+  const isAppleDevice = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+
   return (
     <div>
       <div className={s.title}>{tvShow.name || tvShow.title}</div>
@@ -29,16 +31,18 @@ export function TvShowDetail({
           </button>
         </Tooltip>
         <WatchProviders providers={watchProviders} title={tvShow.name || tvShow.title}></WatchProviders>
-        <Tooltip message="No background video available" show={showNoVideoTooltip}>
-          <label className={s.background_video_toggle}>
-            <input
-              type="checkbox"
-              checked={backgroundVideoEnabled}
-              onChange={(e) => onBackgroundVideoToggle(e.target.checked)}
-            />
-            <img src={backgroundVideoIcon} alt="Background Video" className={s.toggle_icon} />
-          </label>
-        </Tooltip>
+        {!isAppleDevice && (
+          <Tooltip message="No background video available" show={showNoVideoTooltip}>
+            <label className={s.background_video_toggle}>
+              <input
+                type="checkbox"
+                checked={backgroundVideoEnabled}
+                onChange={(e) => onBackgroundVideoToggle(e.target.checked)}
+              />
+              <img src={backgroundVideoIcon} alt="Background Video" className={s.toggle_icon} />
+            </label>
+          </Tooltip>
+        )}
       </div>
     </div>
   );
