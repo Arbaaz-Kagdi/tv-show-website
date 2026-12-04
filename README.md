@@ -84,7 +84,7 @@ A React + TypeScript web application for discovering popular TV shows and movies
 
 ## Environment Variables
 
-Created an `.env` file in the project root with your TMDB API key:
+Create a `.env` file in the project root with your TMDB API key:
 
 ```env
 VITE_API_KEY_PARAM=your_tmdb_api_key
